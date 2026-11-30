@@ -257,11 +257,46 @@ function render(){
  if(!document.getElementById('materia').classList.contains('hidden')) renderSubject();
  document.getElementById('activityTable').innerHTML=all.map(a=>`<tr><td>${safe(a.name)} · Parcial ${a.partial}</td><td>${safe(a.course)}</td><td>${safe(a.type)}</td><td>${Number(a.score).toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="4">Sin actividades registradas.</td></tr>';
 }
-function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='perfil'){document.getElementById('profileName').textContent=d.student;document.getElementById('profileEmail').textContent=d.email;document.getElementById('profileCareer').textContent=d.career;document.getElementById('profileSemester').textContent=d.semester;document.getElementById('profilePeriod').textContent=d.period;document.getElementById('profileAvatar').textContent=initials(d.student)}}
+// Navegación integrada con el historial del navegador (Atrás / Adelante).
+// Cada vista y materia visitada se guarda como una entrada de historial.
+function showView(id, courseId=null){
+ if(id==='materia' && courseId!==null){
+  currentCourseId=Number(courseId);
+  renderSubject();
+ }
+ document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+ const target=document.getElementById(id);
+ if(!target) return;
+ target.classList.remove('hidden');
+ document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+ if(id==='perfil'){
+  document.getElementById('profileName').textContent=d.student;
+  document.getElementById('profileEmail').textContent=d.email;
+  document.getElementById('profileCareer').textContent=d.career;
+  document.getElementById('profileSemester').textContent=d.semester;
+  document.getElementById('profilePeriod').textContent=d.period;
+  document.getElementById('profileAvatar').textContent=initials(d.student);
+ }
+}
+function go(id, courseId=null){
+ const current=history.state || {};
+ history.replaceState({...current, aulaView:current.aulaView || document.querySelector('.view:not(.hidden)')?.id || 'cursos',
+  courseId:current.courseId ?? currentCourseId, scrollY:window.scrollY}, '', location.href);
+ history.pushState({aulaView:id, courseId:courseId===null?null:Number(courseId), scrollY:0}, '', location.href);
+ showView(id,courseId);
+ window.scrollTo({top:0,behavior:'auto'});
+}
+history.scrollRestoration='manual';
+history.replaceState({aulaView:'cursos',courseId:null,scrollY:window.scrollY},'',location.href);
+window.addEventListener('popstate',event=>{
+ const state=event.state || {aulaView:'cursos',courseId:null,scrollY:0};
+ showView(state.aulaView || 'cursos',state.courseId ?? null);
+ window.scrollTo({top:Number(state.scrollY)||0,behavior:'auto'});
+});
 document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>go(b.dataset.view));
 ['courseSearch','courseFilter','courseSort','courseView'].forEach(id=>document.getElementById(id)?.addEventListener('input',render));
 ['courseFilter','courseSort','courseView'].forEach(id=>document.getElementById(id)?.addEventListener('change',render));
-function openSubject(id){currentCourseId=Number(id);renderSubject();go('materia')}
+function openSubject(id){go('materia',id)}
 document.getElementById('courseGallery').addEventListener('click',e=>{
  const card=e.target.closest('[data-course-open]');if(card)openSubject(card.dataset.courseOpen);
 });
@@ -273,5 +308,5 @@ document.getElementById('backToCourses').onclick=()=>go('cursos');
 
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.goto));
 render();
-go('cursos');
+showView('cursos');
 </script></body></html>
