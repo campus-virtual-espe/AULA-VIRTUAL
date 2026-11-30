@@ -103,12 +103,42 @@ footer{max-width:1160px;margin:auto}
 }
 
 .readonly-note{font-size:11px;color:var(--muted)}
+
+/* Pantalla de acceso */
+#loginScreen{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(135deg,#064e32,#087443);font-family:inherit}
+#loginScreen[hidden]{display:none!important}
+#appShell[hidden]{display:none!important}
+.login-card{width:min(100%,410px);background:#fff;color:#172536;border-radius:18px;padding:32px;box-shadow:0 22px 70px #0005}
+.login-brand{text-align:center;margin-bottom:25px}
+.login-mark{width:58px;height:58px;margin:0 auto 12px;border-radius:16px;background:#e8f3ec;color:#087443;display:grid;place-items:center;font-size:27px;font-weight:800}
+.login-card h1{font-size:23px;margin:0 0 6px;text-align:center}
+.login-subtitle{text-align:center;color:#64748b;font-size:13px;margin:0}
+.login-field{display:block;margin:17px 0 6px;font-size:13px;font-weight:700}
+.login-input{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:9px;padding:13px 12px;font:inherit;font-size:15px;outline:none}
+.login-input:focus{border-color:#087443;box-shadow:0 0 0 3px #08744320}
+#loginSubmit{width:100%;border:0;border-radius:9px;background:#087443;color:white;padding:13px;margin-top:22px;font:inherit;font-weight:700;cursor:pointer}
+#loginError{min-height:18px;margin:12px 0 0;color:#b42318;font-size:13px;text-align:center}
+#logoutButton{border:1px solid var(--line);background:transparent;color:inherit;border-radius:8px;padding:7px 10px;cursor:pointer;margin-left:10px;font:inherit;font-size:12px}
+@media(max-width:520px){.login-card{padding:25px 21px}}
+
 </style></head>
 <body>
+<section id="loginScreen" aria-label="Inicio de sesión">
+ <form class="login-card" id="loginForm" autocomplete="on">
+  <div class="login-brand"><h1>Aula Virtual ESPE</h1><p class="login-subtitle">Ingresa tus credenciales para continuar</p></div>
+  <label class="login-field" for="loginUsername">Nombre de usuario</label>
+  <input class="login-input" id="loginUsername" name="username" type="text" autocomplete="username" required>
+  <label class="login-field" for="loginPassword">Contraseña</label>
+  <input class="login-input" id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+  <button id="loginSubmit" type="submit">Iniciar sesión</button>
+  <p id="loginError" role="alert" aria-live="polite"></p>
+ </form>
+</section>
+<div id="appShell" hidden>
 <div class="demo">CAMPUS VIRTUAL DE LA ESPE</div>
 <header class="top">
  <div class="brand"><div class="logo" id="logo">A</div><div class="brandtext"><b id="instTop">Aula</b><small>ENTORNO ACADÉMICO</small></div></div>
- <div class="topright"><span class="topname" id="topStudent">Estudiante </span><div class="avatar" id="topAvatar">ED</div></div>
+ <div class="topright"><span class="topname" id="topStudent">Estudiante </span><div class="avatar" id="topAvatar">ED</div><button id="logoutButton" type="button">Cerrar sesión</button></div>
 </header>
 <nav class="topnav">
  <button class="navbtn" data-view="inicio">Página principal</button>
@@ -309,4 +339,27 @@ document.getElementById('backToCourses').onclick=()=>go('cursos');
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.goto));
 render();
 showView('cursos');
-</script></body></html>
+</script>
+<script>
+// Acceso básico de demostración: las credenciales quedan visibles en el código fuente.
+(function(){
+ const USERNAME='iiplazaespe';
+ const PASSWORD='Nunowin100*';
+ const loginScreen=document.getElementById('loginScreen');
+ const appShell=document.getElementById('appShell');
+ const form=document.getElementById('loginForm');
+ const error=document.getElementById('loginError');
+ function showApp(){loginScreen.hidden=true;appShell.hidden=false;}
+ function showLogin(){appShell.hidden=true;loginScreen.hidden=false;error.textContent='';form.reset();document.getElementById('loginUsername').focus();}
+ if(sessionStorage.getItem('aulaVirtualLogin')==='ok') showApp(); else showLogin();
+ form.addEventListener('submit',function(e){
+  e.preventDefault();
+  const user=document.getElementById('loginUsername').value.trim();
+  const pass=document.getElementById('loginPassword').value;
+  if(user===USERNAME && pass===PASSWORD){
+   sessionStorage.setItem('aulaVirtualLogin','ok');error.textContent='';showApp();
+  }else{error.textContent='Credenciales no válidas. Verifica tu usuario y contraseña.';document.getElementById('loginPassword').value='';document.getElementById('loginPassword').focus();}
+ });
+ document.getElementById('logoutButton').addEventListener('click',function(){sessionStorage.removeItem('aulaVirtualLogin');showLogin();});
+})();
+</script></div></body></html>
